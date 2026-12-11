@@ -197,12 +197,10 @@ builder.Services.AddRateLimiter(options =>
 var app = builder.Build();
 
 // 6. Middleware Pipeline (UseCors before UseRateLimiter & UseHttpsRedirection; UseAuthentication before UseAuthorization)
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-else
+app.UseSwagger();
+app.UseSwaggerUI();
+
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler(errorApp =>
     {
@@ -231,13 +229,15 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Seed fixed roles on startup before accepting requests
-await DbSeeder.SeedRolesAsync(app.Services);
-
-if (app.Environment.IsDevelopment())
+// Apply pending EF Core migrations & seed data automatically on startup
+using (var scope = app.Services.CreateScope())
 {
-    await DbSeeder.SeedDemoDataAsync(app.Services);
-    await PurchasingSeeder.SeedPurchasingDemoDataAsync(app.Services); // Team 2
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
 }
+
+await DbSeeder.SeedRolesAsync(app.Services);
+await DbSeeder.SeedDemoDataAsync(app.Services);
+await PurchasingSeeder.SeedPurchasingDemoDataAsync(app.Services); // Team 2
 
 app.Run();

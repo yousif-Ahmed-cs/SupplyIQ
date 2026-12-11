@@ -3,7 +3,7 @@ import { getLang, translate } from '../i18n/language'
 // كل نداءات الـAPI بتعدي من هنا: عنوان السيرفر، التوكن، وتحويل الأخطاء لرسائل مفهومة.
 // العنوان بييجي من ملف .env (VITE_API_BASE_URL)، ولو مش موجود بنستخدم عنوان التشغيل المحلي.
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://localhost:7123').replace(/\/+$/, '')
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://supplyiq.runasp.net').replace(/\/+$/, '')
 
 const TOKEN_KEY = 'supplyiq_token'
 const USER_KEY = 'supplyiq_session'
